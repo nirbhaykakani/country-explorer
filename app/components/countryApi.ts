@@ -1,7 +1,6 @@
-import type { Country, Holiday, Language } from "./countryTypes";
+import type { Country, CountryLanguage, Holiday } from "./countryTypes";
 
-export const COUNTRIES_URL = "https://openholidaysapi.org/Countries?languageIsoCode=EN";
-export const LANGUAGES_URL = "https://openholidaysapi.org/Languages";
+export const COUNTRIES_URL = "https://countries.dev/countries";
 
 export async function getJson<T>(url: string): Promise<T> {
   const response = await fetch(url);
@@ -9,15 +8,33 @@ export async function getJson<T>(url: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-export function getAtlasData() {
-  return Promise.all([
-    getJson<Country[]>(COUNTRIES_URL),
-    getJson<Language[]>(LANGUAGES_URL),
-  ]);
+type CountriesDevCountry = Omit<Country, "isoCode" | "name" | "languages"> & {
+  alpha2Code: string;
+  name: string;
+  languages?: CountryLanguage[];
+};
+
+export async function getAtlasData(): Promise<Country[]> {
+  const countries = await getJson<CountriesDevCountry[]>(COUNTRIES_URL);
+  return countries.map(({ alpha2Code, name, ...country }) => {
+    const flags = alpha2Code === "AF"
+      ? { png: "https://flagcdn.com/w320/af.png", svg: "https://flagcdn.com/af.svg" }
+      : country.flags;
+
+    return {
+      ...country,
+      flags,
+      isoCode: alpha2Code,
+      name,
+    };
+  });
 }
 
 export function getHolidays(countryCode: string) {
-  return getJson<Holiday[]>(
-    `https://openholidaysapi.org/PublicHolidays?countryIsoCode=${countryCode}&validFrom=2026-01-01&validTo=2026-12-31&languageIsoCode=EN`,
-  );
+  return getJson<{ holidays: { date: string; name: string }[] }>(
+    `https://tallyfy.com/national-holidays/api/${countryCode}/2026.json`,
+  ).then((data): Holiday[] => data.holidays.map((holiday) => ({
+    startDate: holiday.date,
+    name: holiday.name,
+  })));
 }

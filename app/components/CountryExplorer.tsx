@@ -5,13 +5,12 @@ import CountryCard from "./CountryCard";
 import CountryModal from "./CountryModal";
 import { getAtlasData, getHolidays } from "./countryApi";
 import { CompareBar, HelpSection, LoadingGrid } from "./CountrySections";
-import type { Country, Holiday, Language } from "./countryTypes";
+import type { Country, Holiday } from "./countryTypes";
 
 const FAVORITES_KEY = "country-explorer-favorites";
 
 export default function CountryExplorer() {
   const [countries, setCountries] = useState<Country[]>([]);
-  const [languages, setLanguages] = useState<Language[]>([]);
   const [holidays, setHolidays] = useState<Record<string, Holiday[]>>({});
   const [search, setSearch] = useState("");
   const [region, setRegion] = useState("All regions");
@@ -27,10 +26,8 @@ export default function CountryExplorer() {
     if (saved) setFavorites(JSON.parse(saved));
 
     getAtlasData()
-      .then(([countryData, languageData]) => {
-        setCountries(countryData.sort((a, b) =>
-          (a.name?.[0]?.text ?? a.isoCode).localeCompare(b.name?.[0]?.text ?? b.isoCode)));
-        setLanguages(languageData);
+      .then((countryData) => {
+        setCountries(countryData.sort((a, b) => a.name.localeCompare(b.name)));
       })
       .catch((reason: Error) => setError(reason.message))
       .finally(() => setLoading(false));
@@ -46,7 +43,7 @@ export default function CountryExplorer() {
   ], [countries]);
 
   const filteredCountries = useMemo(() => countries.filter((country) => {
-    const name = country.name?.[0]?.text ?? "";
+    const name = country.name || "";
     const matchesSearch = name.toLowerCase().includes(search.toLowerCase());
     const matchesRegion = region === "All regions" || country.region === region;
     const matchesFavorites = !showFavorites || favorites.includes(country.isoCode);
@@ -134,7 +131,7 @@ export default function CountryExplorer() {
 
       {compare.length > 0 && <CompareBar compare={compare} onClear={() => setCompare([])} onOpen={() => openCountry(compare[0])} />}
       <HelpSection />
-      {selected && <CountryModal country={selected} compare={compare} languages={languages} holidays={holidays} onClose={() => setSelected(null)} />}
+      {selected && <CountryModal country={selected} compare={compare} holidays={holidays} onClose={() => setSelected(null)} />}
     </main>
   );
 }
