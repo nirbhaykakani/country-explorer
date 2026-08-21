@@ -17,6 +17,11 @@ type CountriesDevCountry = Omit<Country, "isoCode" | "name" | "languages"> & {
 export async function getAtlasData(): Promise<Country[]> {
   const countries = await getJson<CountriesDevCountry[]>(COUNTRIES_URL);
   return countries.map(({ alpha2Code, name, ...country }) => {
+    const displayName = alpha2Code === "TR"
+      ? "Türkiye"
+      : alpha2Code === "SZ"
+        ? "Eswatini"
+        : name;
     const flags = alpha2Code === "AF"
       ? { png: "https://flagcdn.com/w320/af.png", svg: "https://flagcdn.com/af.svg" }
       : country.flags;
@@ -25,12 +30,21 @@ export async function getAtlasData(): Promise<Country[]> {
       ...country,
       flags,
       isoCode: alpha2Code,
-      name,
+      name: displayName,
     };
   });
 }
 
 export function getHolidays(countryCode: string) {
+  if (countryCode === "UY") {
+    return getJson<{ date: string; name: string }[]>(
+      "https://date.nager.at/api/v4/Holidays/UY/2026",
+    ).then((data): Holiday[] => data.map((holiday) => ({
+      startDate: holiday.date,
+      name: holiday.name,
+    })));
+  }
+
   return getJson<{ holidays: { date: string; name: string }[] }>(
     `https://tallyfy.com/national-holidays/api/${countryCode}/2026.json`,
   ).then((data): Holiday[] => data.holidays.map((holiday) => ({

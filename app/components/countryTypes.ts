@@ -3,10 +3,19 @@ export type Country = {
   name: string;
   languages?: CountryLanguage[];
   region?: string;
+  capital?: string;
+  population?: number;
+  currencies?: CountryCurrency[];
   flags?: {
     png?: string;
     svg?: string;
   };
+};
+
+export type CountryCurrency = {
+  code: string;
+  name: string;
+  symbol?: string;
 };
 
 export type CountryLanguage = {

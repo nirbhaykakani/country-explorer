@@ -22,12 +22,17 @@ export default function CountryModal({ country, compare, holidays, onClose }: { 
             {displayed.map((item) => { 
                 const name = item.name || item.isoCode;
                 const officialLanguages = item.languages?.map((language) => language.name).filter(Boolean).join(", ");
+                const population = item.population?.toLocaleString("en-US");
+                const currencies = item.currencies?.map((currency) => `${currency.name} (${currency.code}${currency.symbol ? `, ${currency.symbol}` : ""})`).join(", ");
                 const countryHolidays = holidays[item.isoCode] ?? [];
                 return (
                 <div className="country-profile" key={item.isoCode}>
                     <img className="modal-flag" src={item.flags?.png || `https://flagcdn.com/w640/${item.isoCode.toLowerCase()}.png`} alt={`${name} flag`} />
                     <h3>{name}</h3>
                     <CountryFact label="Region" value={item.region || "Not listed"} />
+                    <CountryFact label="Capital" value={item.capital || "Not listed"} />
+                    <CountryFact label="Population" value={population || "Not listed"} />
+                    <CountryFact label="Currency" value={currencies || "Not listed"} />
                     <CountryFact label="Languages" value={officialLanguages || "Not listed"} />
                     <div className="country-fact"><span>Public holidays</span></div>
                     {countryHolidays.length ? 
