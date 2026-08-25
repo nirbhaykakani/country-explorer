@@ -18,7 +18,7 @@ export default function CountryModal({ country, compare, holidays, onClose }: { 
             <span className="country-code">{displayed.length === 2 ? "SIDE BY SIDE" : country.isoCode}</span>
             <h2 id="country-title">{displayed.length === 2 ? "A closer look" : country.name}</h2>
         </div>
-        <div className="detail-columns">
+        <div className={`detail-columns ${displayed.length === 2 ? "comparison-columns" : "single-column"}`}>
             {displayed.map((item) => { 
                 const name = item.name || item.isoCode;
                 const officialLanguages = item.languages?.map((language) => language.name).filter(Boolean).join(", ");
